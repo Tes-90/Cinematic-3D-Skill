@@ -1,0 +1,54 @@
+import {chromium} from 'playwright-core';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {mkdirSync} from 'node:fs';
+mkdirSync('build',{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--enable-webgl','--ignore-gpu-blocklist']});
+try{
+ const p=await browser.newPage({viewport:{width:1280,height:720}});
+ const errors=[];
+ p.setDefaultTimeout(5700);
+ p.on("request",req=>{if(/^https?:/.test(req.url()))errors.push("non-local "+req.url())});
+ p.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());console.log(msg.type(),msg.text().slice(0,700))});
+ p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+ await p.context().setOffline(true);
+ await p.goto(pathToFileURL(path.resolve('dist/Abyss-07.html')).href);
+ await p.waitForFunction(()=>document.querySelector('#loading').hidden||document.querySelector('#message').textContent.includes('Could not start'),null,{timeout:45000});
+ if(!await p.locator('#loading').isHidden())throw Error(await p.innerText('#message'));
+ const snap=async name=>{await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));await p.screenshot({path:'build/'+name+'.jpg',quality:92})};
+ console.log(await p.evaluate(()=>{const g=document.querySelector('canvas').getContext('webgl2');const ex=g.getExtension('WEBGL_debug_renderer_info');return ex?g.getParameter(ex.UNMASKED_RENDERER_WEBGL):'renderer info unavailable'}));
+ await p.waitForTimeout(1600);await snap('start');
+ if(!process.env.SHORT){
+  await p.keyboard.press('Space');await p.keyboard.press('h');
+  await p.mouse.move(640,300);await p.mouse.down();await p.mouse.move(655,395);await p.mouse.up();await snap('floor');
+  const wasLit=await p.isChecked('#lit');
+  await p.keyboard.press('e');
+  if(await p.isChecked('#lit')===wasLit)throw Error("lamp toggle failed");
+  await snap(wasLit?'dark':'light');
+  await p.keyboard.press('f');await snap('torch');
+  await p.keyboard.press('g');await p.keyboard.press('r');await snap('flat');
+  await p.keyboard.press('x');await p.keyboard.press('h');
+  await p.keyboard.down('w');await p.waitForTimeout(950);await p.keyboard.up('w');await snap('walk');
+  await p.keyboard.press('Escape');await snap('menu');await p.click('#resume');
+  if(await p.isVisible('#settings'))throw Error('menu did not close');
+  await p.keyboard.press('x');await p.keyboard.press('h');
+  await p.mouse.move(150,300);await p.mouse.down();await p.mouse.move(880,324);await p.mouse.up();
+  await p.keyboard.press('f');await snap('rear');
+  await p.keyboard.press('h');await p.click('#options');
+  const download=p.waitForEvent('download');
+  await p.click('#save');await (await download).saveAs('build/capture.png');
+  await p.click('#reset');await p.click('#close');
+  await p.keyboard.press('q');await p.waitForTimeout(1420);await snap('pulse');
+  await p.setViewportSize({width:1920,height:1080});await p.keyboard.press('3');
+  await p.waitForTimeout(2200);console.log('High',await p.innerText('#readout'));await snap('high');
+  await p.setViewportSize({width:390,height:844});await snap('phone');
+  await p.click('#options');await snap('mobileOptions');await p.click('#close');
+  await p.setViewportSize({width:1280,height:720});
+  await p.keyboard.press("x");await p.keyboard.press('h');await p.keyboard.press("Space");
+  await p.waitForTimeout(500);await snap('baked');await p.keyboard.press("g");
+  await p.waitForTimeout(500);await snap('direct');
+  await p.keyboard.down('w');await p.waitForTimeout(3800);await p.keyboard.up('w');await snap('glass');
+ }
+ if(errors.length)throw Error(errors.join('\n').slice(0,900));
+ console.log('OK',await p.locator('#readout').innerText());
+}finally{await browser.close()}

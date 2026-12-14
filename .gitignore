@@ -1,0 +1,12 @@
+# Generated projects and local previews
+/work/
+/build/
+/dist/
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.log
+*.tsbuildinfo

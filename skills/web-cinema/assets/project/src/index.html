@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abyss 07 · Deep-sea observatory</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#061519;color:#faf7ed;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:hidden;user-select:none}
+#view,#hud,#loading{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#view{cursor:grab}#view:active{cursor:grabbing}#hud{pointer-events:none;background:linear-gradient(180deg,#01080c86,transparent 18%,transparent 77%,#01090c9c)}
+header,footer{position:absolute;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;gap:16px;filter:drop-shadow(0 1px 4px #0008)}
+header{top:max(23px,env(safe-area-inset-top))}footer{bottom:max(25px,env(safe-area-inset-bottom));align-items:flex-end}
+nav,.brand,.row,#guides{display:flex;gap:12px;align-items:center}
+.brand svg{color:#98eedf;width:42px;height:42px}strong{font-size:17px;letter-spacing:3px;font-weight:570}small,.mono,kbd{font:11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:1px;font-variant-numeric:tabular-nums}small{display:block;opacity:.8}
+button,input,select{pointer-events:auto;accent-color:#89eadf;cursor:pointer;font:inherit}
+button,select{display:inline-flex;gap:8px;align-items:center;justify-content:center;background:#07161ba8;color:inherit;border:1px solid #c8fafa38;border-radius:40px;padding:10px 16px;backdrop-filter:blur(16px)}
+button:hover,button:focus-visible,button.on{color:#abfff0;background:#073334e6;border-color:#a8eee781}
+button svg{height:18px;width:18px}svg{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#meter{line-height:1.04;font-size:28px;font-weight:400;letter-spacing:1px}#meter i{font-size:14px;font-style:normal}
+#meter small{font-size:10px;letter-spacing:2px;margin-bottom:5px;color:#9beee3}
+#guides{gap:17px;font-size:12px;opacity:.91}#guides span{white-space:nowrap}kbd{border:1px solid #fff6;padding:3px 6px;margin-right:5px;border-radius:5px;letter-spacing:0;background:#020d1688}
+#readout{font:11px/1.8 Menlo,monospace;text-align:right;color:#e4efef}#fps{color:#a9f5e8}#notice{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);transition:.2s;opacity:0;padding:9px 18px;border-radius:30px;background:#051315b8;border:1px solid #c0fff320;white-space:nowrap}
+dialog{background:#08171dec;color:#eaf1ec;backdrop-filter:blur(26px);border:1px solid #e1fffa35;border-radius:20px;padding:24px 25px;max-width:calc(100vw - 24px);width:362px;margin:auto 3% auto auto;max-height:94dvh;box-shadow:0 16px 60px #0006}
+dialog::backdrop{background:#01050540}h2{font-size:21px;font-weight:540;margin:0}dialog label,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}dialog label{padding:8px 0;border-bottom:1px solid #b9fcf512}dialog input[type=checkbox]{width:18px;height:18px}select{padding:5px 12px;font-size:13px;border-radius:7px}dialog p{font-size:12px;color:#aac4c9;line-height:1.98}#resume{flex:1;border-color:transparent;background:#9be5d6;color:#082829;font-weight:600}
+#loading{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 10%,#123541,#030b12 80%);padding:28px;z-index:4}
+#loading strong{font:30px Georgia;letter-spacing:10px}#loading p{color:#abded8;font-size:13px;letter-spacing:2px;max-width:70vw;max-height:50vh;overflow:auto;white-space:pre-wrap;user-select:text}#touch{display:none;pointer-events:auto}
+[hidden]{display:none!important}
+@media(max-width:1020px){#guides{gap:9px}#guides span:nth-last-child(-n+2){display:none}}
+@media(max-width:760px),(pointer:coarse){#guides,#readout,nav button span{display:none}#touch{display:flex;gap:7px}header{top:16px}footer{bottom:18px}button{padding:10px}.brand{gap:7px}.brand svg{width:33px}.brand strong{font-size:13px}small{font-size:9px}nav{gap:6px}#meter{font-size:21px}dialog{margin:auto}#touch button{font-size:12px}}
+@media(max-height:870px){dialog{padding:16px 20px}dialog label{padding:5px 0}dialog p{margin:8px 0;line-height:1.6}}
+@media(max-width:520px){dialog{width:94%;padding:15px 17px}dialog label{font-size:13px}label input[type=range]{min-width:40px;width:38%}}
+@media(max-height:650px){dialog>.row:last-child{position:sticky;bottom:-16px;padding:9px 0 16px;background:#08171d}}
+@media(max-width:1160px){#guides{gap:10px}#guides span:nth-last-child(-n+2){display:none}}
+@media(max-width:930px){#guides span:nth-last-child(-n+4){display:none}}
+@media(max-width:540px){#meter{font-size:19px}#touch button{font-size:11.5px;padding:9px}dialog p{line-height:1.45}}
+@media(max-width:359px){#meter{display:none}#touch{margin:auto}.brand svg{display:none}nav{gap:3px}}
+</style></head><body>
+<canvas id="view" aria-label="Abyss 07. Drag to look around. Use WASD to walk."></canvas>
+<div id="hud"><header>
+<div class="brand"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke-dasharray="43 4 20 4 50 5"/><path d="M11 24q13-26 26 0q-3 4-6 0q-3 4-7 0q-4 4-7 0q-3 4-6 0m6 4q2 2-1 6m8-6c4 4-4 7 0 10m7-10q2 2-1 6M24 1v5M1 24h5m36 0h5"/></svg><div><strong>ABYSS 07</strong><small>North Pacific</small></div></div>
+<nav>
+<button id="audio" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-9v14m4-12v10m4-13v16m4-11v6"/></svg><span>Sound</span></button>
+<button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></svg></button>
+<button id="options" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span>Settings</span></button>
+</nav></header>
+<div id="notice" role="status"></div>
+<footer><div id="meter"><small>▾ DEPTH</small>3,840 <i>m</i></div>
+<div id="guides"><span><kbd>W A S D</kbd>Walk</span><span>Drag to look</span><span><kbd>E</kbd>Lights</span><span><kbd>F</kbd>Torch</span><span><kbd>R</kbd>Floor</span><span><kbd>T</kbd>Water</span><span><kbd>V</kbd>Reflection</span><span><kbd>H</kbd>Hide</span></div>
+<div id="touch"><button data-key="KeyE">Lights</button><button data-key="KeyF">Torch</button><button data-key="KeyQ">Sonar</button></div>
+<div id="readout"><div id="fps">· LIVE</div><div id="resolution"></div></div></footer></div>
+<dialog id="settings"><div class="row"><h2>Camera and light</h2><button id="close" aria-label="Close">✕</button></div>
+<p>A B Y S S   /   07</p>
+<label>Quality<select id="quality"><option>Fast · 1</option><option selected>Balanced · 2</option><option>High · 3</option></select></label>
+<label>Exposure <output id="evText">0 EV</output><input type="range" id="ev" min="-2" max="2" value="0" step=".1"></label>
+<label>Cabin lights · E<input type="checkbox" id="lit" checked></label>
+<label>Flashlight · F<input type="checkbox" id="lamp"></label>
+<label>Bounce light · G<input type="checkbox" id="gi" checked></label>
+<label>Floor reflections · R<input type="checkbox" id="reflectOn" checked></label>
+<label>Wetness <output id="wetnessValue"></output><input type="range" min="0" max="1" step=".01" id="wetness"></label>
+<label>Water layer · T<input type="checkbox" id="waterBody"></label>
+<label>Water reflections · V<input type="checkbox" id="waterReflect" checked></label>
+<label>Ripple strength <output id="rippleValue"></output><input type="range" min="0" max="2" step=".01" id="ripple"></label>
+<label>Light shafts<input type="checkbox" id="shafts" checked></label>
+<label>Textures<input type="checkbox" id="textureOn" checked></label>
+<label>Lens and bloom<input type="checkbox" id="lens" checked></label>
+<label>Freeze time · Space<input type="checkbox" id="freeze"></label>
+<p>Drag or use arrows to look. Shift to run, C to crouch.<br>On touchscreens, move on the left and look on the right.<br>Q sends a pulse. H hides controls. X resets.</p>
+<div class="row"><button id="save">Save still</button><button id="reset">Reset</button><button id="resume">Resume</button></div></dialog>
+<div id="loading"><strong>ABYSS 07</strong><p id="message">Loading the observatory</p></div>
+<!--APP--></body></html>
