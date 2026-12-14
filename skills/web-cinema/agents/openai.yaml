@@ -1,4 +1,4 @@
 interface:
-  display_name: "Cinematic 3D · Modeling and Rendering"
+  display_name: "Cinematic 3D"
   short_description: "Model detailed 3D scenes with cinematic light and reflections"
   default_prompt: "Use $web-cinema to model and render a station after rain, with wet stone, broken reflections in shallow puddles and a warm lamp behind the ticket window."

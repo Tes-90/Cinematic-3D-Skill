@@ -3,7 +3,7 @@ name: web-cinema
 description: Model and render cinematic 3D environments and objects. Use for geometry, materials, physically grounded lighting, wet floors, water reflections, atmosphere, optical focus, camera motion and film color.
 ---
 
-# Cinematic 3D modeling and rendering
+# Cinematic 3D
 
 Work from the subject, the scale of the space and the intended light. Preserve the user's established scene, visual references and medium. Adapt the treatment to the subject.
 

@@ -21,3 +21,7 @@ Inspect a diffuse-color pass, a normal pass and the final shaded frame. If a nar
 ## Film color
 
 Set exposure from a stable midtone and preserve a gentle shoulder on bright fixtures. Let deep shadows retain color without tinting every neutral surface. Keep bloom concentrated around radiance peaks. Inspect grain at the output resolution and in motion. The final grade should preserve the separation between a cool window, a warm practical and the true color of the materials.
+
+## Stability at material boundaries
+
+A nearly front-facing sheet can expose numerical errors in the specular term. Clamp normalized dot products to their physical range before raising the Fresnel base to a fractional power. Reject non-finite radiance before it enters temporal history or bloom. If a single sample fails, use valid immediate neighbors from the same frame. Inspect a bright sheet, brass trim and deep shadow in consecutive frames to distinguish an invalid sample from a legitimate glint.

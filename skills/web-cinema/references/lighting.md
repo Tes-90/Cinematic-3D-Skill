@@ -25,3 +25,7 @@ During lightning, light enters through a consistent opening and changes the valu
 ## Air and depth
 
 Restrict light shafts to the part of the ray in front of the nearest surface. Use depth-dependent extinction rather than a uniform veil. Dust becomes visible where a beam crosses it. Vary particle size, velocity and depth so the specks do not move with the lens. Keep enough clear air around foreground silhouettes to preserve material contrast.
+
+For moonlight through stained glass, project the apertures into a light-space volume. Use the same visibility field for illuminated surfaces and floating dust. Preserve occlusion at the stair rails. Give separate wings their own incoming directions when the windows face different parts of the sky. During a lightning strike, reduce the steady shaft contribution so the highlights retain shape.
+
+At close range, fade particles before they turn into oversized discs. Limit the soft footprint in output pixels and discard nearly transparent corners. Compare a bright sheet of paper and a dark passage at the same exposure. Particles should catch light without lifting the entire black level.

@@ -8,7 +8,7 @@ Afterlight is credited as a visual and technical reference. Its scene, textures 
 
 ## The Third Knock · Ashcroft House
 
-[The Third Knock](https://ashcroft-the-third-knock.kylecc9.chatgpt.site/) is the featured lighting and modeling study by [Tes-90](https://github.com/Tes-90). The repository uses the published cover render of its entrance hall. The independent production includes adapted [Poly Haven](https://polyhaven.com/) assets and [Met Open Access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) artwork. The [production credits](https://ashcroft-the-third-knock.kylecc9.chatgpt.site/credits.txt) identify the individual sources.
+[The Third Knock](https://ashcroft-the-third-knock.kylecc9.chatgpt.site/) is the featured lighting and modeling study by [Tes-90](https://github.com/Tes-90). The cover is the project's published entrance-hall render. The four GIFs were captured with custom camera paths from the version 6 renderer of The Third Knock. They show the hall, typewriter, knocker and wheelchair. The original mansion scene files remain separate. The independent production includes adapted [Poly Haven](https://polyhaven.com/) assets and [Met Open Access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) artwork. The [production credits](https://ashcroft-the-third-knock.kylecc9.chatgpt.site/credits.txt) identify the individual sources.
 
 ## Abyss 07 and Meridian
 
