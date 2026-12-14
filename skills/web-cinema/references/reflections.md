@@ -1,49 +1,45 @@
-# Floor and water reflections
+# Wet floors and water
 
-Choose the surface by how it should behave at a grazing angle. Damp metal needs a roughness pattern, while a standing pool needs a separate height and a moving normal field.
+## Separate the two surfaces
 
-| Preset | Result |
+A damp floor carries the texture and shape of its solid substrate. A standing pool has its own elevation and normals. In the Abyss 07 study, the steel panels remain visible through a thin layer of water, while the window and drifting jellyfish appear in the reflection.
+
+| Surface | Material treatment |
 | --- | --- |
-| `dry` | Matte deck with direct highlights and no planar reflection |
-| `wet` | Damp floor with local variations in wetness and blur |
-| `mixed` | Wet deck and a separate, smaller pool |
-| `water` | A larger water plane above a matte floor |
+| Dry stone or steel | Broad specular highlights with fine surface relief |
+| Damp floor | Irregular wetness mask, darker base color and smoother local patches |
+| Shallow pool | A separate surface above the bed, with angle-dependent reflection and attenuated transmission |
+| Still water | Low normal variation, clear silhouettes and roughness appropriate to the scale of the reflection |
 
-## Control the surfaces
+Preserve the seams and construction of the underlying floor. Reduce its reflected contribution inside the pool to avoid a double image. Use the same shoreline for the surface boundary and the floor mask. A raised rim, drainage channel or changing terrain height can define an edge.
 
-Edit `native/reflection.h` in the web and shared projects, or `src/reflection.h` in the film project. Each renderer reads the same numeric definitions. Use one decimal literal per line for scalar values, and integer 0 or 1 for switches.
+## Reflect the actual scene
 
-| Definition | Meaning |
-| --- | --- |
-| `CINE_FLOOR_Y` | Floor elevation in meters. Align custom meshes to it, then rebake the web geometry. |
-| `CINE_WETNESS` | Wetness from 0 to 1 on materials tagged `WET`. |
-| `CINE_FLOOR_REFLECT` | Floor reflection switch. Set a nonzero wetness to see the reflection. |
-| `CINE_POOL` | Water layer switch. |
-| `CINE_WATER_REFLECT` | Water reflection switch, independent of the layer itself. |
-| `CINE_POOL_Y` | Absolute water level in meters. Set it above the floor. Their difference sets the nominal water depth. |
-| `CINE_POOL_X`, `CINE_POOL_Z` | Pool center in native coordinates. The web build handles the Z conversion. |
-| `CINE_POOL_WIDTH`, `CINE_POOL_LENGTH` | Positive full extents in meters along X and Z. |
-| `CINE_WAVE` | Normal perturbation from 0 to 2. Use 0 for still water. |
-| `CINE_WATER_ROUGHNESS` | Roughness from 0 to 1. Higher values spread the reflected detail. |
+For a horizontal plane at height `h`, mirror the eye to `2h - eye.y`. Mirror the view direction and the up direction. Clip geometry beneath the receiver, exclude the receiver from its own reflection and avoid sampling a render target while writing to it. Distinct elevations need distinct projections.
 
-Rebuild the HTML after editing these defaults. Changes to water level, coverage, wetness and ripple strength can reuse the existing light bake. The sample has one horizontal floor and one rectangular water surface. Pool walls, stones and raised ground can hide its edges. For an irregular puddle, apply a shared boundary mask to both receivers and use a matching mesh in the film. Wave silhouettes, buoyancy and breaking surf require extra geometry or simulation.
+Project the world-space hit into the reflected view. Reject invalid homogeneous coordinates and fade to the surrounding lighting near the capture boundary. Blur the projected image according to roughness. Inspect a foreground post from an oblique view, where even a small height error is obvious.
 
-## WebGL path
+In a ray-traced image, offset each reflected ray slightly toward the correct side of the geometric normal. Intersect both static and moving geometry. Spread directions according to surface roughness. Apply the atmospheric attenuation of the reflected path as well as the path to the camera.
 
-Give a floor material the `WET` tag in `g.surface(rgb, roughness, metalness, WET)`. The loader separates receiver triangles by material and elevation. In `src/reflections.ts`, each visible plane gets a reflected camera at `2 * height - eye.y`. Reflect the viewing direction and up vector too. The oblique clip plane rejects geometry below the surface. Hide the receivers and detach target textures while capturing. Restore the previous target and visibility afterward.
+## Water response
 
-`src/surface.glsl` chooses a mip level based on the local wetness. The submerged region suppresses the deck reflection to avoid double images. `src/water.glsl` combines four traveling waves, a Fresnel response with about 2% reflectance at normal incidence and depth-dependent attenuation over the lit floor. Projected samples fade into ambient color at the edge of the capture.
+At the air–water interface, an index of refraction near 1.333 gives a normal-incidence reflectance of about 0.0204. For a unit normal `N` and unit view vector `V`, a useful approximation is
 
-Each visible, enabled plane costs an extra scene pass. If the frame budget is tight, lower the capture scale in `resize` in `src/scene.ts`. A lower refresh rate can be appropriate when the camera, lighting and reflected objects are nearly stationary.
+```text
+c = clamp(dot(N, V), 0, 1)
+F = 0.0204 + 0.9796 * (1 - c)^5
+T = exp(-absorption * distance_through_water)
+color = F * reflected + (1 - F) * (T * bed + (1 - T) * scattered)
+```
 
-## Metal path
+A shallow layer can approximate the optical path from its depth. A refracted ray against the submerged geometry yields better attenuation around steps, cables and raised details. Use separate absorption coefficients for color channels.
 
-`render.mm` creates an independent water plane tagged `SEA` with face label 71. `shade.metal` traces one reflection ray against static and animated geometry. Roughness controls directional spread. A second, refracted ray into the pool estimates absorption from the distance to the submerged hit. The underwater lighting is approximate.
+## Ripple field
 
-For a custom shoreline, replace the generated rectangle in `render.mm` with a matching triangulation and keep label 71. Other `SEA` labels use the open-water and foam branches.
+Combine waves with different wavelengths, travel directions, phases and speeds in world space. Derive normals from the gradient of the height field. Small capillary waves mostly break highlights. Broad waves change reflected silhouettes. Reduce high-frequency detail with distance so the pattern stays stable.
 
-## Verify
+The included shallow-water model uses four wave components and a fixed water level. It changes the surface normals. Breaking waves, changing silhouettes, wakes that displace geometry and buoyancy need additional modeling or simulation.
 
-1. Generate a `both` project with `--surface mixed`. Run `npm ci`, `npm run build` and `npm run test:reflections`. Inspect `build/reflections/` for the floor toggle, water toggle, still water, side and portrait views. The test compares changes against a repeat capture. Reframe it after replacing the sample set.
-2. Press Space to freeze time. Toggle R for the floor, T for the water layer and V for its reflection. Test with both room lighting and a moving flashlight. Look for double reflections at the waterline and stretched samples near the edges.
-3. Render a still with `python3 render.py still --shot 0 --frame 8 --size 768x432 --samples 12 --out build/wet.png`. Disable each reflection in turn and render the same frame under a new filename. Check contact points, moving actors and submerged objects. If the reflection flickers, check coplanar geometry, texture feedback and stale temporal history.
+## Visual checks
+
+At fixed exposure, compare the dry floor, damp floor, clear pool and moving pool. Hold the surface still while moving a reflected object. Track its feet or mounting point, then move the camera sideways and check parallax. The image should remain attached to the receiver. A highlight that follows the camera too closely can indicate a screen-space offset or a mirrored camera at the wrong height.

@@ -17,7 +17,7 @@ const actors=fs.readFileSync('native/drifters.inc','utf8').split(/\r?\n/).map(s=
  nums[2]*=-1;return nums;
 });
 const bundled=await esbuild.build({define:{__DRIFTERS__:JSON.stringify(actors),__CINEMA_REFLECTIONS__:JSON.stringify(params),__BAY_LIGHTS__:JSON.stringify(lighting)},entryPoints:['src/main.ts'],target:'es2022',platform:'browser',bundle:true,minify:true,write:false,format:'iife',loader:{'.glsl':'text','.png':'dataurl'},plugins:[{name:'bake',setup(b){b.onLoad({filter:/cabin\.bin$/},({path})=>({loader:'binary',contents:gzipSync(fs.readFileSync(path),{level:5})}))}}]});
-const credits=['LICENSE','CREDITS.md'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const credits=['LICENSE','CREDITS.md','DEPENDENCIES.md'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 const licenses=credits+'\n'+['three','fflate','@dimforge/rapier3d-compat'].map(s=>s+'\n'+fs.readFileSync('node_modules/'+s+'/LICENSE','utf8')).join('\n');
 const html=fs.readFileSync('src/index.html','utf8').replace('<!--APP-->',()=>'<script type="text/plain" id="licenses">'+licenses+'</script><script>'+bundled.outputFiles[0].text.replace(/<\/script/ig,'<\\/script')+'</script>');
 fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/Abyss-07.html',html);console.log('Built',Buffer.byteLength(html),'bytes');

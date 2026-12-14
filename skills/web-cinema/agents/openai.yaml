@@ -1,4 +1,4 @@
 interface:
-  display_name: "3D Cinema · Scenes and Light"
-  short_description: "Build a walkable 3D scene or render a film with Metal"
-  default_prompt: "Use $web-cinema to build a rain-soaked station with lights reflected in the wet floor and shallow pools. Deliver a walkable web scene and a short film from the same set."
+  display_name: "Cinematic 3D · Modeling and Rendering"
+  short_description: "Model detailed 3D scenes with cinematic light and reflections"
+  default_prompt: "Use $web-cinema to model and render a station after rain, with wet stone, broken reflections in shallow puddles and a warm lamp behind the ticket window."

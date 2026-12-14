@@ -1,5 +1,5 @@
 // World-space moving ripples over a lit, visible bed. Shared phases with
-// the calm-water material in shade.metal, with Z reversed for Three.js.
+// the calm-water material in shade.metal, with Z reversed for the camera convention.
 varying vec3 P;
 uniform sampler2D reflectionMap;
 uniform mat4 waterVP;

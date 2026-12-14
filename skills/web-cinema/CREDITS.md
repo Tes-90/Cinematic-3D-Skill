@@ -1,30 +1,21 @@
-# Credits and provenance
+# Creative sources
 
-## The reference that started the browser experiment
+## Afterlight · Piscine des Ormes
 
-**Thomas Ricouard ([@Dimillian](https://x.com/Dimillian))** shared [Afterlight · Piscine des Ormes](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) in [this original post on X](https://x.com/Dimillian/status/2131676819099361417).
+[Thomas Ricouard (@Dimillian)](https://x.com/Dimillian) shared [Afterlight · Piscine des Ormes](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) in [his original post on X](https://x.com/Dimillian/status/2131676819099361417). The pool hall's combination of indirect illumination, material detail, atmospheric light and reflected imagery inspired this work.
 
-Afterlight made it possible to walk through a pool hall and judge how bounced light, reflections, a flashlight and a camera treatment change the same room. That experiment inspired the Web Cinema browser workflow and its lighting controls. We studied the public demo and its rendering approach.
+Afterlight is credited as a visual and technical reference. Its scene, textures and application bundle are not distributed here.
 
-Afterlight belongs to its creator. The credit is for inspiration and technical reference. This release contains the Abyss 07 observatory and Meridian orrery, with their own scenes, materials and camera work. It does not distribute the Afterlight pool hall, its textures or its application bundle. This is an independent community project.
+## The Third Knock · Ashcroft House
 
-## This release
+[The Third Knock](https://ashcroft-the-third-knock.kylecc9.chatgpt.site/) is the featured lighting and modeling study by [Tes-90](https://github.com/Tes-90). The repository uses the published cover render of its entrance hall. The independent production includes adapted [Poly Haven](https://polyhaven.com/) assets and [Met Open Access](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) artwork. The [production credits](https://ashcroft-the-third-knock.kylecc9.chatgpt.site/credits.txt) identify the individual sources.
 
-[Tes-90](https://github.com/Tes-90) developed the project with GPT-6.3 Astra in Codex. It combines an earlier Metal Cinema renderer with a Web Cinema scene generator. The shared project uses the same native geometry and material definitions, emitter positions and actor centers for two distinct rendering paths.
+## Abyss 07 and Meridian
 
-- **Abyss 07** contains a procedural observation chamber, animated jellyfish, a dynamic flashlight and an underwater environment. The packed light data in `cabin.bin` was generated from the chamber with the included Metal baking pipeline.
-- **Material atlas.** The four material samples in `atlas.png` were created using OpenAI image generation. The original prompt is included in `material-prompt.txt`. Surface wear, wetness and highlights are computed in the shaders.
-- **Meridian** is a procedural orrery with three camera shots. The optional clock chimes are synthesized locally by `chimes.py`.
-- **Preview media.** The repository images and animation are captures of this project's own WebGL and Metal examples. No reference-scene media is included.
+Tes-90 developed the observation chamber and the orrery with GPT-6.3 Astra in Codex. The earlier Metal Cinema and Web Cinema projects supplied the procedural modeling and rendering foundations.
 
-## Dependencies
+- The observatory's geometry, light bake and six-direction irradiance probes come from its native scene. The four base-color samples in `atlas.png` were created with OpenAI image generation. The texture prompt is preserved in `material-prompt.txt`.
+- The orrery is built from procedural geometry, moving rings and separate material layers.
+- The water comparison and animation are renders of the observatory. The mansion cover is credited separately above.
 
-| Component | Use | License |
-| --- | --- | --- |
-| [Three.js](https://github.com/mrdoob/three.js) | WebGL scene and render targets | MIT |
-| [Rapier](https://github.com/dimforge/rapier.js) | Character movement and collision | Apache-2.0 |
-| [fflate](https://github.com/101arrowz/fflate) | Decoding the packed scene | MIT |
-| [esbuild](https://github.com/evanw/esbuild) | Browser bundling | MIT |
-| [Playwright](https://github.com/microsoft/playwright) | Browser verification | Apache-2.0 |
-
-The browser build includes runtime dependency licenses. Chrome, Apple frameworks, the system fonts, FFmpeg and ffprobe are supplied by the local machine. Their own terms apply. See the project's ISC license for the original code.
+This independent project uses the ISC license for its original code.
